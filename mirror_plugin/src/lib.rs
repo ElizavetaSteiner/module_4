@@ -14,8 +14,20 @@ struct Params {
     vertical: bool,
 }
 
+/// Processes an RGBA image buffer in place.
+///
+/// # Safety
+///
+/// The caller must guarantee that:
+///
+/// - `rgba_data` points to a valid writable buffer of at least
+///   `width * height * 4` bytes;
+/// - the buffer contains pixels in RGBA format;
+/// - `params` points to a valid null-terminated C string;
+/// - both pointers remain valid for the duration of the call;
+/// - no other mutable references to the same buffer exist during this call.
 #[unsafe(no_mangle)]
-pub extern "C" fn process_image(
+pub unsafe extern "C" fn process_image(
     width: u32,
     height: u32,
     rgba_data: *mut u8,
@@ -41,6 +53,10 @@ fn process_image_inner(
     let height = height as usize; 
     let len = width * height * PIXEL_SIZE;
 
+    // SAFETY:
+    // `rgba_data` is checked for null above.
+    // The host guarantees that the buffer contains width * height * 4 bytes
+    // and remains valid for the duration of this call.
     let pixels = unsafe { from_raw_parts_mut(rgba_data, len) };
 
     if params.horizontal {
@@ -82,9 +98,13 @@ fn parse_params(params: *const c_char) -> Result<Params, PluginError> {
     if params.is_null() {
         return Err(PluginError::NullParams);
     }
-    let params = unsafe {
-        ffi::CStr::from_ptr(params)
-    };
+
+    // SAFETY:
+    // `params` is checked for null above.
+    // The host guarantees that params points to a
+    // valid null-terminated C string for the duration of this call.
+    let params = unsafe { ffi::CStr::from_ptr(params) };
+
     let params = params.to_str().map_err(|_| PluginError::InvalidUtf8)?;
     let mut result = Params::default();
 

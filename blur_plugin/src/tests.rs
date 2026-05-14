@@ -31,7 +31,9 @@ mod tests {
     fn process_image_with_null_data_does_not_panic() {
         let params = CString::new("radius=1\niterations=1").unwrap();
 
-        process_image(2, 1, std::ptr::null_mut(), params.as_ptr());
+        unsafe {
+            process_image(2, 1, std::ptr::null_mut(), params.as_ptr());
+        }
     }
 
     #[test]
@@ -40,7 +42,9 @@ mod tests {
 
         let original = pixels.clone();
 
-        process_image(2, 1, pixels.as_mut_ptr(), std::ptr::null());
+        unsafe {
+            process_image(2, 1, pixels.as_mut_ptr(), std::ptr::null());
+        }
 
         assert_eq!(pixels, original);
     }

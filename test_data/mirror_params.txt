@@ -1,0 +1,2 @@
+vertical=true
+horizontal=true

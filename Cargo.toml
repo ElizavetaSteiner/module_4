@@ -9,3 +9,5 @@ members = [
 [workspace.dependencies]
 libloading = "0.9"
 thiserror = "2"
+log = "0.4"
+env_logger = "0.11"
